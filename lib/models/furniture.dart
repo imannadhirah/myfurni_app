@@ -11,6 +11,7 @@ class Furniture {
   final String color;
   final String longDescription;
   final String description;
+  final String model3D;
 
   Furniture({
     required this.title,
@@ -25,5 +26,6 @@ class Furniture {
     required this.maxWeight,
     required this.material,
     required this.color,
+    required this.model3D,
   });
 }

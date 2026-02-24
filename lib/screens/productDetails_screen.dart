@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/furniture.dart';
+import 'viewer_3d_screen.dart';
 
 class ProductDetailsScreen extends StatelessWidget {
   final Furniture item;
@@ -105,9 +106,12 @@ class ProductDetailsScreen extends StatelessWidget {
 
                           Column(
                             children: [
-                              _actionButton("View in AR"),
+                              _actionButton("View in AR", (){
+                              }),
                               const SizedBox(height: 10),
-                              _actionButton("View 3D"),
+                              _actionButton("View 3D",(){
+                                Navigator.push(context, MaterialPageRoute(builder: (_) => const Viewer3DScreen()));
+                              }),
                             ],
                           )
                         ],
@@ -161,9 +165,9 @@ class ProductDetailsScreen extends StatelessWidget {
 
   /// 🔥 Reusable Widgets (Senior habit)
 
-  Widget _actionButton(String text) {
+  Widget _actionButton(String text, VoidCallback onTap) {
     return ElevatedButton(
-      onPressed: () {},
+      onPressed: onTap,
       style: ElevatedButton.styleFrom(
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,

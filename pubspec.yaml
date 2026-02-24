@@ -30,6 +30,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  model_viewer_plus: ^1.7.0
     
     #cupertino_icons: ^1.0.8
 
@@ -55,6 +56,7 @@ dev_dependencies:
 flutter:
   assets:
         - assets/images/
+        - assets/models/chair1.glb
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

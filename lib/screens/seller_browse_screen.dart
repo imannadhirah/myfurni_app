@@ -106,6 +106,7 @@ final List<Furniture> furnitureList = [
     maxWeight: '150',
     material: 'Wood and Fabric',
     color: 'Grey',
+    model3D: "assets/models/chair1.glb",
   ),
   Furniture(
     title: 'Modern Sofa',
@@ -120,6 +121,7 @@ final List<Furniture> furnitureList = [
     maxWeight: '150',
     material: 'Wood and Fabric',
     color: 'Grey',
+    model3D: "assets/models/chair1.glb",
   ),
   Furniture(
     title: 'Wooden Table',
@@ -134,6 +136,7 @@ final List<Furniture> furnitureList = [
     material: 'Wood and Fabric',
     color: 'Grey',
     idnumber : '3309909-10-92881',
+    model3D: "assets/models/chair1.glb",
   ),
   Furniture(
     title: 'Wooden Lamp',
@@ -148,6 +151,7 @@ final List<Furniture> furnitureList = [
     material: 'Wood and Fabric',
     color: 'Grey',
     idnumber : '3309909-10-92881',
+    model3D: "assets/models/chair1.glb",
   ),Furniture(
     title: 'Europe Chair',
     image: 'assets/images/chair3.png',
@@ -161,6 +165,7 @@ final List<Furniture> furnitureList = [
     material: 'Wood and Fabric',
     color: 'Grey',
     idnumber : '3309909-10-92881',
+    model3D: "assets/models/chair1.glb",
   ),
 ];
 

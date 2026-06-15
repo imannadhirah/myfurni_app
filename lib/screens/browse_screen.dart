@@ -1,102 +1,365 @@
 import 'package:flutter/material.dart';
-import 'package:myfurni_app/screens/profile_screen.dart';
-import 'register_screen.dart';
-import 'login_screen.dart'; 
 import '../models/furniture.dart';
-import 'productDetails_screen.dart';
 import '../widgets/furniture_card.dart';
-import 'cart_screen.dart';
-import 'profile_screen.dart';
+import 'productDetails_screen.dart';
+import '../services/api_service.dart';
 
+class BrowseScreen extends StatefulWidget {
 
-class BrowseScreen extends StatelessWidget {
-  const BrowseScreen({super.key});
+  final String userId;
+
+  const BrowseScreen({
+
+    super.key,
+    required this.userId,
+
+  });
+
+  @override
+  State<BrowseScreen> createState() =>
+      _BrowseScreenState();
+}
+
+class _BrowseScreenState
+    extends State<BrowseScreen> {
+
+  List<Furniture> furnitureList = [];
+
+  List<Furniture> filteredList = [];
+
+  bool isLoading = true;
+
+  String selectedCategory = "All";
+
+  final TextEditingController
+  searchController =
+      TextEditingController();
+
+  @override
+  void initState() {
+
+    super.initState();
+
+    fetchProducts();
+
+    searchController.addListener(() {
+
+      filterProducts();
+
+    });
+  }
+
+  Future<void> fetchProducts() async {
+
+    try {
+
+      final products =
+          await ApiService.getProducts();
+
+      setState(() {
+
+        furnitureList = products;
+
+        filteredList = products;
+
+        isLoading = false;
+
+      });
+
+    } catch(e){
+
+      setState(() {
+
+        isLoading=false;
+
+      });
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(
+
+        SnackBar(
+          content:
+          Text(
+              "Error: $e"
+          ),
+        ),
+      );
+    }
+  }
+
+  void filterProducts(){
+
+    String query=
+        searchController.text
+            .toLowerCase();
+
+    setState(() {
+
+      filteredList=
+          furnitureList.where((item){
+
+            bool searchMatch=
+
+            item.title
+                .toLowerCase()
+                .contains(query);
+
+            bool categoryMatch=
+
+                selectedCategory=="All"
+
+                    ||
+
+                    item.category
+                        .toLowerCase()
+
+                        ==
+
+                    selectedCategory
+                        .toLowerCase();
+
+            return searchMatch &&
+                categoryMatch;
+
+          }).toList();
+
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
-      backgroundColor: Colors.grey[200],
+
+      backgroundColor:
+          Colors.grey[200],
 
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 10),
 
-              /// TITLE
+        child: Padding(
+
+          padding:
+              const EdgeInsets.symmetric(
+                  horizontal:24
+              ),
+
+          child: Column(
+
+            crossAxisAlignment:
+                CrossAxisAlignment.start,
+
+            children: [
+
+              const SizedBox(
+                  height:10
+              ),
+
               const Text(
+
                 "MyFurni AR",
+
                 style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.indigo,
+
+                  fontSize:28,
+
+                  fontWeight:
+                      FontWeight.bold,
+
+                  color:
+                      Colors.indigo,
+
                 ),
               ),
 
-              const SizedBox(height: 10),
+              const SizedBox(
+                  height:10
+              ),
 
               /// SEARCH BAR
+
               Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(30),
-                  boxShadow: [
+
+                height: 42,
+
+
+                decoration:
+                    BoxDecoration(
+
+                  borderRadius:
+                      BorderRadius.circular(
+                          20
+                      ),
+
+                  boxShadow:[
+
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.08),
-                      blurRadius: 20,
-                      offset: const Offset(0, 10),
-                    ),
+
+                      color: Colors.black
+                          .withOpacity(
+                              0.08
+                          ),
+
+                      blurRadius:20,
+
+                      offset:
+                          const Offset(
+                              0,
+                              10
+                          ),
+                    )
                   ],
                 ),
+
                 child: TextField(
-                  decoration: InputDecoration(
-                    hintText: "Search",
-                    prefixIcon: const Icon(Icons.search),
-                    filled: true,
-                    fillColor: Colors.white,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30),
-                      borderSide: BorderSide.none,
+
+                  controller:
+                      searchController,
+
+                  decoration:
+                      InputDecoration(
+
+                    hintText:
+                        "Search",
+
+                    prefixIcon:
+                        const Icon(
+                            Icons.search,
+                            size: 18,
+                        ),
+
+                    contentPadding:
+                        const EdgeInsets.symmetric(
+                      vertical: 0,
+                    ),
+
+                    filled:true,
+
+                    fillColor:
+                        Colors.white,
+
+                    border:
+                        OutlineInputBorder(
+
+                      borderRadius:
+                          BorderRadius.circular(
+                              16
+                          ),
+
+                      borderSide:
+                          BorderSide.none,
                     ),
                   ),
                 ),
               ),
 
-              const SizedBox(height: 15),
+              const SizedBox(
+                  height:15
+              ),
 
               /// CATEGORY LIST
+
               SizedBox(
-                height: 36,
+
+                height:35,
+
                 child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: const [
-                    CategoryChip("All", true),
-                    CategoryChip("Chair", false),
-                    CategoryChip("Table", false),
-                    CategoryChip("Lamp", false),
-                    CategoryChip("Bed", false),
-                    CategoryChip("Sofa", false),
+
+                  scrollDirection:
+                      Axis.horizontal,
+
+                  children: [
+
+                    buildCategory(
+                        "All"
+                    ),
+
+                    buildCategory(
+                        "Chair"
+                    ),
+
+                    buildCategory(
+                        "Table"
+                    ),
+
+                    buildCategory(
+                        "Lamp"
+                    ),
+
+                    buildCategory(
+                        "Sofa"
+                    ),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 11),
+              const SizedBox(
+                  height:10
+              ),
 
               /// PRODUCT LIST
+
               Expanded(
-                child: ListView.builder(
-                  itemCount: furnitureList.length,
-                  itemBuilder: (context, index) {
-                    final item = furnitureList[index];
+
+                child: isLoading
+
+                    ?
+
+                const Center(
+
+                  child:
+                  CircularProgressIndicator(),
+
+                )
+
+                    :
+
+                filteredList.isEmpty
+
+                    ?
+
+                const Center(
+
+                  child:
+                  Text(
+                      "No products found"
+                  ),
+                )
+
+                    :
+
+                ListView.builder(
+
+                  itemCount:
+                      filteredList.length,
+
+                  itemBuilder:
+                      (context,index){
+
+                    final item=
+                        filteredList[index];
 
                     return FurnitureCard(
-                      item: item,
-                      onTap: () {
+
+                      item:item,
+
+                      onTap:(){
+
                         Navigator.push(
+
                           context,
+
                           MaterialPageRoute(
-                            builder: (_) => ProductDetailsScreen(item: item),
+
+                            builder:(_)=>
+
+                                ProductDetailsScreen(
+
+                                  item:item,
+
+                                  userId:
+                                  widget.userId,
+
+                                ),
                           ),
                         );
                       },
@@ -110,121 +373,93 @@ class BrowseScreen extends StatelessWidget {
       ),
     );
   }
-}
 
-class CategoryChip extends StatelessWidget {
-  final String label;
-  final bool selected;
+  Widget buildCategory(
+      String category
+      ){
 
-  const CategoryChip(this.label, this.selected, {super.key});
-
-  @override
-  Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(right: 10),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? Colors.indigo : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? Colors.white : Colors.grey,
-            fontWeight: FontWeight.w600,
+
+      padding:
+          const EdgeInsets.only(
+              right:10
+          ),
+
+      child:
+      GestureDetector(
+
+        onTap:(){
+
+          setState(() {
+
+            selectedCategory=
+                category;
+
+          });
+
+          filterProducts();
+
+        },
+
+        child: Container(
+
+          padding:
+              const EdgeInsets.symmetric(
+
+            horizontal:16,
+
+            vertical:6,
+          ),
+
+          decoration:
+              BoxDecoration(
+
+            color:
+            selectedCategory
+                ==
+                category
+
+                ?
+
+            Colors.indigo
+
+                :
+
+            Colors.white,
+
+            borderRadius:
+                BorderRadius.circular(
+                    15
+                ),
+          ),
+
+          child: Text(
+
+            category,
+
+            style:
+                TextStyle(
+
+              color:
+
+              selectedCategory
+                  ==
+                  category
+
+                  ?
+
+              Colors.white
+
+                  :
+
+              Colors.grey,
+
+              fontSize: 14,
+
+            ),
           ),
         ),
       ),
     );
-  }
-}
-
-
-final List<Furniture> furnitureList = [
-  Furniture(
-    title: 'Iman Chair',
-    image: 'assets/images/chair1.png',
-    price: 'RM 110.10',
-    idnumber : '3309909-10-92881',
-    description: 'The world’s best chair ever',
-    longDescription: 'This chair is designed with utmost comfort and style in mind. Crafted from high-quality materials, it offers exceptional durability and support. Whether you are working, relaxing, or entertaining guests, the Iman Chair provides the perfect seating solution. Its ergonomic design promotes good posture, while the sleek aesthetics make it a standout piece in any room. Upgrade your living space with the Iman Chair and experience unparalleled comfort and elegance.',
-    brand: 'VASAGLE',
-    dimensions: '30x30x40 cm',
-    weight: '22',
-    maxWeight: '150',
-    material: 'Wood and Fabric',
-    color: 'Grey',
-    model3D: "assets/models/chair1.glb"
-  ),
-  Furniture(
-    title: 'Modern Sofa',
-    image: 'assets/images/chair2.png',
-    price: 'RM 250.00',
-    description: 'Comfortable and stylish sofa',
-    idnumber : '3309909-10-92881',
-    longDescription: 'This chair is designed with utmost comfort and style in mind. Crafted from high-quality materials, it offers exceptional durability and support. Whether you are working, relaxing, or entertaining guests, the Iman Chair provides the perfect seating solution. Its ergonomic design promotes good posture, while the sleek aesthetics make it a standout piece in any room. Upgrade your living space with the Iman Chair and experience unparalleled comfort and elegance.',
-    brand: 'VASAGLE',
-    dimensions: '30x30x40 cm',
-    weight: '22',
-    maxWeight: '150',
-    material: 'Wood and Fabric',
-    color: 'Grey',
-    model3D: "assets/models/chair1.glb",
-  ),
-  Furniture(
-    title: 'Wooden Table',
-    image: 'assets/images/table1.png',
-    price: 'RM 180.50',
-    description: 'Elegant wooden dining table',
-    longDescription: 'This chair is designed with utmost comfort and style in mind. Crafted from high-quality materials, it offers exceptional durability and support. Whether you are working, relaxing, or entertaining guests, the Iman Chair provides the perfect seating solution. Its ergonomic design promotes good posture, while the sleek aesthetics make it a standout piece in any room. Upgrade your living space with the Iman Chair and experience unparalleled comfort and elegance.',
-    brand: 'VASAGLE',
-    dimensions: '30x30x40 cm',
-    weight: '22',
-    maxWeight: '150',
-    material: 'Wood and Fabric',
-    color: 'Grey',
-    idnumber : '3309909-10-92881',
-    model3D: "assets/models/chair1.glb",
-  ),
-  Furniture(
-    title: 'Wooden Lamp',
-    image: 'assets/images/lamp1.png',
-    price: 'RM 80.50',
-    description: 'Elegant wooden dining lamp',
-    longDescription: 'This chair is designed with utmost comfort and style in mind. Crafted from high-quality materials, it offers exceptional durability and support. Whether you are working, relaxing, or entertaining guests, the Iman Chair provides the perfect seating solution. Its ergonomic design promotes good posture, while the sleek aesthetics make it a standout piece in any room. Upgrade your living space with the Iman Chair and experience unparalleled comfort and elegance.',
-    brand: 'VASAGLE',
-    dimensions: '30x30x40 cm',
-    weight: '22',
-    maxWeight: '150',
-    material: 'Wood and Fabric',
-    color: 'Grey',
-    idnumber : '3309909-10-92881',
-    model3D: "assets/models/chair1.glb",
-  ),Furniture(
-    title: 'Europe Chair',
-    image: 'assets/images/chair3.png',
-    price: 'RM 180.50',
-    description: 'Elegant wooden dining table',
-    longDescription: 'This chair is designed with utmost comfort and style in mind. Crafted from high-quality materials, it offers exceptional durability and support. Whether you are working, relaxing, or entertaining guests, the Iman Chair provides the perfect seating solution. Its ergonomic design promotes good posture, while the sleek aesthetics make it a standout piece in any room. Upgrade your living space with the Iman Chair and experience unparalleled comfort and elegance.',
-    brand: 'VASAGLE',
-    dimensions: '30x30x40 cm',
-    weight: '22',
-    maxWeight: '150',
-    material: 'Wood and Fabric',
-    color: 'Grey',
-    idnumber : '3309909-10-92881',
-    model3D: "assets/models/chair1.glb",
-  ),
-];
-
-class NoGlowScroll extends ScrollBehavior {
-  @override
-  Widget buildOverscrollIndicator(
-    BuildContext context,
-    Widget child,
-    ScrollableDetails details,
-  ) {
-    return child;
   }
 }

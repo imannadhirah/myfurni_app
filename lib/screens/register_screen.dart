@@ -2,15 +2,117 @@ import 'package:flutter/material.dart';
 import 'login_screen.dart';
 import 'bottom_nav_screen.dart'; // buyer
 import 'seller_browse_screen.dart'; // seller
+import '../services/api_service.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
+
 }
 
+
 class _RegisterScreenState extends State<RegisterScreen> {
+
+   void registerUser() async {
+
+  print("Register clicked");
+
+  String name = nameController.text.trim();
+  String email = emailController.text.trim();
+  String password = passwordController.text.trim();
+
+  //empty field validation
+  
+  if (name.isEmpty ||
+      email.isEmpty ||
+      password.isEmpty) {
+
+    ScaffoldMessenger.of(context)
+        .showSnackBar(
+
+      const SnackBar(
+        content: Text(
+          "Please fill in all fields",
+        ),
+      ),
+    );
+
+    return;
+  }
+
+  //email format validation
+  if (!RegExp(r'^[^@]+@[^@]+\.[^@]+')
+      .hasMatch(email)) {
+
+    ScaffoldMessenger.of(context)
+        .showSnackBar(
+      const SnackBar(
+        content: Text(
+          "Please enter a valid email address",
+        ),
+      ),
+    );
+
+    return;
+  }
+  //password validation
+  if (password.length < 6) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(
+      const SnackBar(
+        content: Text(
+          "Password must be at least 6 characters",
+        ),
+      ),
+    );
+    return;
+  }
+
+  String userType =
+      selectedRole == "Buyer"
+          ? "Buyer"
+          : "Seller";
+
+  var response = await ApiService.register(
+    name,
+    email,
+    password,
+    userType,
+  );
+
+  print(response);
+
+  if (response["message"] == "User registered") {
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          "Registration successful",
+        ),
+      ),
+    );
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const LoginScreen(),
+      ),
+    );
+
+  } else {
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          response["message"]
+              ?? "Registration failed",
+        ),
+      ),
+    );
+  }
+}
 
   /// Controllers
   final TextEditingController nameController = TextEditingController();
@@ -18,7 +120,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController passwordController = TextEditingController();
 
   /// Dropdown role
-  String selectedRole = "buyer";
+  String selectedRole = "Buyer";
 
   @override
   Widget build(BuildContext context) {
@@ -117,11 +219,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       value: selectedRole,
                       items: const [
                         DropdownMenuItem(
-                          value: "buyer",
+                          value: "Buyer",
                           child: Text("Buyer"),
                         ),
                         DropdownMenuItem(
-                          value: "seller",
+                          value: "Seller",
                           child: Text("Seller"),
                         ),
                       ],
@@ -157,10 +259,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       height: 55,
                       child: ElevatedButton(
                         onPressed: () {
-
+                         
+                          
+                          registerUser();
                           /// 🔥 ROLE-BASED NAVIGATION
-                          if (selectedRole == "seller") {
+                         /* if (selectedRole == "seller") {
 
+                            registerUser();
+                            
                             Navigator.pushReplacement(
                               context,
                               MaterialPageRoute(
@@ -171,6 +277,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                           } else {
 
+                            registerUser();
+
                             Navigator.pushReplacement(
                               context,
                               MaterialPageRoute(
@@ -180,7 +288,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             );
 
                           }
+                        }, */
                         },
+
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.indigo,
                           shape: RoundedRectangleBorder(

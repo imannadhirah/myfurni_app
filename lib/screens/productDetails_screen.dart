@@ -1,17 +1,31 @@
 import 'package:flutter/material.dart';
 import '../models/furniture.dart';
 import 'viewer_3d_screen.dart';
+import '../services/api_service.dart';  
+import 'recommendation_screen.dart';
 
-class ProductDetailsScreen extends StatelessWidget {
+
+class ProductDetailsScreen
+    extends StatelessWidget {
+
   final Furniture item;
 
-  const ProductDetailsScreen({super.key, required this.item});
+  final String userId;
+
+  const ProductDetailsScreen({
+
+    super.key,
+
+    required this.item,
+
+    required this.userId,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
      backgroundColor: Colors.grey[200],
-     bottomNavigationBar: _bottomBar(),
+     bottomNavigationBar: _bottomBar(context, item, userId),
 
       body: Stack(
         children: [
@@ -20,9 +34,11 @@ class ProductDetailsScreen extends StatelessWidget {
           Container(
             height: 420,
             alignment: Alignment.center,
-            child: Image.asset(
+            child: Image.network(
               item.image,
-              fit: BoxFit.contain,
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
             ),
           ),
 
@@ -44,8 +60,8 @@ class ProductDetailsScreen extends StatelessWidget {
 
           /// ✅ SCROLLABLE INFO PANEL
           DraggableScrollableSheet(
-            initialChildSize: 0.55,
-            minChildSize: 0.55,
+            initialChildSize: 0.50,
+            minChildSize: 0.50,
             maxChildSize: 0.65,
             builder: (context, scrollController) {
               return Container(
@@ -72,57 +88,46 @@ class ProductDetailsScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
 
-                      /// TITLE + BUTTONS
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
+                      Text(
+                        item.title,
 
-                          Expanded(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(0,8.0,0,0),
-                                  child: Text(
-                                    item.title,
-                                    style: const TextStyle(
-                                      fontSize: 26,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.indigo,
-                                    ),
-                                  ),
-                                ),
-                              Text("by ${item.brand}", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w400),),
-                              Text("ID: ${item.idnumber}", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w400),),
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight:
+                              FontWeight.bold,
+                          color: Colors.indigo,
+                        ),
+                      ),
 
-                              ],
-                              
-                            ),
-                           
-                            
-                          ),
+                      const SizedBox(height: 6),
 
-                          Column(
-                            children: [
-                              _actionButton("View in AR", (){
-                              }),
-                              const SizedBox(height: 10),
-                              _actionButton("View 3D",(){
-                                Navigator.push(context, MaterialPageRoute(builder: (_) => const Viewer3DScreen()));
-                              }),
-                            ],
-                          )
-                        ],
+                      Text(
+                        "by ${item.brand}",
+
+                        style: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12
+                        ),
+                      ),
+
+                      Text(
+                        "ID: ${item.id}",
+
+                        style: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12
+                        ),
                       ),
 
                       const SizedBox(height: 20),
 
+                      /// DESCRIPTION
                       Text(
-                        item.longDescription,
+                        item.description,
+
                         style: const TextStyle(
                           color: Colors.grey,
+                          fontSize: 12,
                           height: 1.5,
                         ),
                       ),
@@ -132,23 +137,110 @@ class ProductDetailsScreen extends StatelessWidget {
                       /// DETAILS
                       const Text(
                         "Details",
+
                         style: TextStyle(
-                          fontSize:14,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          fontWeight:
+                              FontWeight.bold,
                           color: Colors.indigo,
                         ),
                       ),
 
                       const SizedBox(height: 10),
 
-                      _detailRow("Brand", item.brand),
-                      _detailRow("Dimensions", item.dimensions),
-                      _detailRow("Weight(kg)", item.weight),
-                      _detailRow("Max Weight(kg)", item.maxWeight),
-                      _detailRow("Material", item.material),
-                      _detailRow("Color", item.color),
+                      _detailRow(
+                          "Brand",
+                          item.brand),
 
-                      const SizedBox(height: 30),
+                      _detailRow(
+                          "Material",
+                          item.material),
+
+                      _detailRow(
+                          "Color",
+                          item.color),
+
+                      _detailRow(
+                          "Category",
+                          item.category),
+
+                      _detailRow(
+                        "Weight",
+                        "${item.weight} kg",    
+                      ),
+
+                      _detailRow(
+                        "Max Weight",
+                        "${item.maxWeight} kg"
+                      ),
+
+                      _detailRow(
+                        "Dimensions",
+                        "${item.width} x ${item.height} x ${item.depth} cm"
+                      ),
+
+
+                      const SizedBox(height: 40),
+
+                                    /// ACTION BUTTONS
+                      Row(
+                        children: [
+
+                          Expanded(
+                            child: _actionButton("AI Picks ✨", (){
+
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      RecommendationScreen(
+                                        productId : item.id,
+                                        userId: userId,
+                                      ),
+                                ),
+                              );
+                            }),),
+
+                          const SizedBox(width: 12),
+
+                          Expanded(
+                            child: _actionButton("View 3D",(){
+
+                              if (item.model3D == null ||
+                                  item.model3D!.isEmpty) {
+
+                                ScaffoldMessenger.of(context)
+                                    .showSnackBar(
+
+                                  const SnackBar(
+                                    content: Text(
+                                      "3D model not available",
+                                    ),
+                                  ),
+                                );
+
+                                return;
+                              }
+
+                              Navigator.push(
+
+                                context,
+
+                                MaterialPageRoute(
+
+                                  builder: (_) =>
+
+                                      Viewer3DScreen(
+                                        modelUrl:
+                                            item.model3D!,
+                                      ),
+                                ),
+                              );
+                            }),
+                          ),
+                        ],
+                      ),
+
 
                       
                       const SizedBox(height: 40),
@@ -163,72 +255,175 @@ class ProductDetailsScreen extends StatelessWidget {
     );
   }
 
-  /// 🔥 Reusable Widgets (Senior habit)
+  /// Reusable Widgets (Senior habit)
+ Widget _actionButton(
+      String text,
+      VoidCallback onTap) {
 
-  Widget _actionButton(String text, VoidCallback onTap) {
     return ElevatedButton(
+
       onPressed: onTap,
+
       style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.indigo,
-        foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+
+        backgroundColor:
+            Colors.indigo,
+
+        foregroundColor:
+            Colors.white,
+
+        shape:
+            RoundedRectangleBorder(
+          borderRadius:
+              BorderRadius.circular(16),
         ),
       ),
+
       child: Text(text),
     );
   }
 
-  Widget _detailRow(String title, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(title, style: const TextStyle(color: Colors.grey)),
-          Text(value),
-        ],
-      ),
-    );
-  }
+ Widget _detailRow(
+  String title,
+  String value,
+) {
+
+  return Padding(
+
+    padding: const EdgeInsets.symmetric(
+      vertical: 4,
+    ),
+
+    child: Row(
+
+      crossAxisAlignment:
+          CrossAxisAlignment.start,
+
+      children: [
+
+        SizedBox(
+
+          width: 90,
+
+          child: Text(
+
+            title,
+
+            style: const TextStyle(
+              color: Colors.grey,
+              fontSize: 12,
+            ),
+          ),
+        ),
+
+        Expanded(
+
+          child: Text(
+
+            value,
+
+            style: const TextStyle(
+              color: Color.fromARGB(255, 65, 64, 64),
+              fontSize: 12,
+            ),
+
+            textAlign: TextAlign.right,
+
+            softWrap: true,
+
+            overflow:
+                TextOverflow.visible,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
-Widget _bottomBar() {
+Widget _bottomBar(
+  BuildContext context,
+  Furniture item,
+  String userId,
+) {
+
   return Container(
-    padding: const EdgeInsets.fromLTRB(30, 20, 20, 20),
+
+    padding:
+        const EdgeInsets.fromLTRB(
+            20, 15, 20, 15),
 
     decoration: const BoxDecoration(
       color: Colors.indigo,
-
     ),
 
-    child: SafeArea( // ⭐ prevents phone gesture overlap
+    child: SafeArea(
+
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
+        mainAxisAlignment:
+            MainAxisAlignment.spaceBetween,
+
         children: [
 
-          const Text(
-            "RM 110.10",
-            style: TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
+          /// REAL PRICE
+          Text(
+
+            "RM ${item.price.toStringAsFixed(2)}",
+
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight:
+                  FontWeight.bold,
               color: Colors.white,
             ),
           ),
 
           ElevatedButton.icon(
-            onPressed: () {},
-            icon: const Icon(Icons.shopping_cart),
-            label: const Text("Add to cart"),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.orange,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 24,
-                vertical: 14,
+
+            onPressed: () async {
+
+              final response =
+                  await ApiService.addToCart(
+                userId,
+                item.id,
+              );
+
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(
+
+                SnackBar(
+                  content: Text(
+                    response["message"],
+                  ),
+                ),
+              );
+            },
+
+            icon:
+                const Icon(Icons.shopping_cart),
+
+            label:
+                const Text("Add to cart"),
+
+            style:
+                ElevatedButton.styleFrom(
+
+              backgroundColor:
+                  Colors.orange,
+
+              foregroundColor:
+                  Colors.white,
+
+              padding:
+                  const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 10,
               ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(30),
+
+              shape:
+                  RoundedRectangleBorder(
+                borderRadius:
+                    BorderRadius.circular(16),
               ),
             ),
           ),
@@ -236,4 +431,4 @@ Widget _bottomBar() {
       ),
     ),
   );
-}
+}}

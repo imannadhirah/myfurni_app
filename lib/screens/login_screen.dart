@@ -1,10 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:myfurni_app/screens/bottom_nav_screen.dart';
 import 'register_screen.dart';
+import 'bottom_nav_screen.dart'; // buyer
+import 'seller_browse_screen.dart'; // seller
+import '../services/api_service.dart';
+import 'seller_bottom_nav_screen.dart'; // seller
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -58,6 +69,7 @@ class LoginScreen extends StatelessWidget {
                     /// SIGN UP
                     Row(
                       children: [
+
                         const Text(
                           "Dont have an account ? ",
                           style: TextStyle(color: Colors.grey),
@@ -82,15 +94,15 @@ class LoginScreen extends StatelessWidget {
                       ],
                     ),
 
-                    const SizedBox(height: 25),
+                    const SizedBox(height: 24),
 
                     /// EMAIL
-                    _inputField("Email"),
+                    _inputField("Email", controller: emailController),
 
                     const SizedBox(height: 16),
 
                     /// PASSWORD
-                    _inputField("Password", obscure: true),
+                    _inputField("Password", obscure: true, controller: passwordController),
 
                     const SizedBox(height: 24),
 
@@ -99,14 +111,54 @@ class LoginScreen extends StatelessWidget {
                       width: double.infinity,
                       height: 55,
                       child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const MainScreen(),
-                            ),
+
+                      onPressed: () async {
+                        print("Login button pressed");
+                        String email = emailController.text.trim();
+                        String password = passwordController.text.trim();
+
+                        //empty field validation
+                        if (email.isEmpty || password.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text("Please fill in all fields")),
                           );
-                        },
+                          return;
+                        }
+
+                        //email format validation
+                        if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(email)) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text("Please enter a valid email address")),
+                          );
+                          return;
+                        }
+
+                        final result = await ApiService.login(email, password);
+
+                        if (result["message"] == "Login successful") {
+                          String userType = result["userType"];
+                          String userId = result["user_id"];
+
+                          if (userType == "Seller") {
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => SellerMainScreen(
+                                  userId: userId,
+                                )),
+                            );
+                          } else if (userType == "Buyer") {
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(builder: (_) => MainScreen(userId: userId)),
+                            );
+                          }
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(result["message"])),
+                          );
+                        }},
+
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.indigo,
                           shape: RoundedRectangleBorder(
@@ -126,28 +178,9 @@ class LoginScreen extends StatelessWidget {
 
                     const SizedBox(height: 24),
 
-                    /// OR DIVIDER
-                    Row(
-                      children: const [
-                        Expanded(child: Divider()),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 10),
-                          child: Text("Or"),
-                        ),
-                        Expanded(child: Divider()),
-                      ],
-                    ),
+                    
 
                     const SizedBox(height: 20),
-
-                    /// SOCIAL BUTTONS
-                    _socialButton(Icons.apple, "Continue with Apple"),
-                    const SizedBox(height: 12),
-
-                    _socialButton(Icons.g_mobiledata, "Continue with Google"),
-                    const SizedBox(height: 12),
-
-                    _socialButton(Icons.facebook, "Continue with Facebook"),
                   ],
                 ),
               ),
@@ -160,8 +193,9 @@ class LoginScreen extends StatelessWidget {
 }
 
 /// 🔥 INPUT FIELD WIDGET
-Widget _inputField(String hint, {bool obscure = false}) {
+Widget _inputField(String hint, {bool obscure = false, TextEditingController? controller}) {
   return TextField(
+    controller: controller,
     obscureText: obscure,
     cursorColor: Colors.indigo,
     decoration: InputDecoration(
@@ -193,8 +227,8 @@ Widget _inputField(String hint, {bool obscure = false}) {
       ),
 
       contentPadding: const EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 18,
+        horizontal: 16,
+        vertical: 17,
       ),
     ),
 

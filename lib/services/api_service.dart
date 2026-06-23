@@ -149,17 +149,30 @@ updateProduct(
 }
 
 static Future<Map<String, dynamic>>
+deleteProduct(String productId) async {
+
+  final response = await http.delete(
+
+    Uri.parse(
+      "$baseUrl/deleteproducts/$productId",
+    ),
+  );
+
+  return jsonDecode(response.body);
+}
+
+static Future<Map<String, dynamic>>
 addProduct(
 
   String title,
   String description,
   double price,
   String brand,
-  
   String material,
   String color,
   String category,
   double weight,
+  double maxWeight,
   double width,
   double height,
   double depth,
@@ -191,6 +204,7 @@ addProduct(
       "color": color,
       "category": category,
       "weight": weight,
+      "maxWeight": maxWeight,
       "width": width,
       "height": height,
       "depth": depth,

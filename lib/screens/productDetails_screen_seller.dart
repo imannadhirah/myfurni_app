@@ -108,20 +108,22 @@ class _ProductDetailsScreenSellerState
 
                     onPressed: () async {
 
-                      final updated =
-                          await Navigator.push(
+                          final result = await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => EditProductScreen(
+                              item: item,
+                            ),
+                          ),
+                        );
 
-                        context,
+                        if (result == true) {
 
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              EditProductScreen(
-                                item: item,
-                              ),
-                        ),
-                      );
+                          refreshProduct(); // reload seller products
 
-                      if (updated == true) {
+                        }
+
+                      if (result == true) {
                         refreshProduct();
                       }
                     },
@@ -301,13 +303,6 @@ class _ProductDetailsScreenSellerState
                       Row(
                         children: [
 
-                          Expanded(
-                            child: _actionButton(
-                              "View in AR",
-                              () {},
-                            ),
-                          ),
-
                           const SizedBox(width: 12),
 
                           Expanded(
@@ -340,6 +335,9 @@ class _ProductDetailsScreenSellerState
                                       Viewer3DScreen(
                                         modelUrl:
                                             item.model3D!,
+                                            width: item.width,
+                                            height: item.height,
+                                            depth: item.depth,
                                       ),
                                 ),
                               );

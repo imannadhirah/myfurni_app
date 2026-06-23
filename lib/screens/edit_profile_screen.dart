@@ -53,29 +53,61 @@ TextEditingController(
 text:widget.profile["address"]
 );
 
+
+ 
 }
 
-Future<void> save() async{
+Future<void> save() async {
 
-final response=
-await ApiService.updateProfile(
+  if (nameController.text.trim().isEmpty ||
+      phoneController.text.trim().isEmpty ||
+      addressController.text.trim().isEmpty) {
 
-widget.userId,
-nameController.text,
-phoneController.text,
-addressController.text
+    ScaffoldMessenger.of(context).showSnackBar(
 
-);
+      const SnackBar(
+        content: Text(
+          "Please fill in all fields",
+        ),
+      ),
+    );
 
-if(response["message"]==
-"Profile updated"){
+    return;
+  }
 
-Navigator.pop(
-context,
-true
-);
+  final response =
+      await ApiService.updateProfile(
 
-}
+    widget.userId,
+
+    nameController.text.trim(),
+
+    phoneController.text.trim(),
+
+    addressController.text.trim(),
+  );
+
+  if (response["message"] ==
+      "Profile updated") {
+
+    Navigator.pop(
+      context,
+      true,
+    );
+
+  } else {
+
+    ScaffoldMessenger.of(context)
+        .showSnackBar(
+
+      SnackBar(
+        content: Text(
+          response["message"] ??
+              "Update failed",
+        ),
+      ),
+    );
+  }
 }
 
 @override

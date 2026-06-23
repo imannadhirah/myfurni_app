@@ -52,6 +52,9 @@ class _AddProductScreenState
   final weightController =
       TextEditingController();
 
+  final maxWeightController =
+      TextEditingController();
+
   final widthController =
       TextEditingController();
 
@@ -118,7 +121,7 @@ class _AddProductScreenState
 
   if (titleController.text.isEmpty ||
       descriptionController.text.isEmpty ||
-      priceController.text.isEmpty || brandController.text.isEmpty || materialController.text.isEmpty || colorController.text.isEmpty || categoryController.text.isEmpty || weightController.text.isEmpty || widthController.text.isEmpty || heightController.text.isEmpty || depthController.text.isEmpty ||
+      priceController.text.isEmpty || brandController.text.isEmpty || materialController.text.isEmpty || colorController.text.isEmpty || categoryController.text.isEmpty || weightController.text.isEmpty || maxWeightController.text.isEmpty || widthController.text.isEmpty || heightController.text.isEmpty || depthController.text.isEmpty ||
       selectedImage == null) {
 
     ScaffoldMessenger.of(context)
@@ -171,6 +174,9 @@ class _AddProductScreenState
 
     double.parse(
         weightController.text),
+
+    double.parse(
+        maxWeightController.text),
 
     double.parse(
         widthController.text),
@@ -293,6 +299,11 @@ class _AddProductScreenState
 
               _label("Weight"),
               _field(weightController),
+
+              const SizedBox(height: 15),
+
+              _label("Max Weight"),
+              _field(maxWeightController),
 
               const SizedBox(height: 15),
 

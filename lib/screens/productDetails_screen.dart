@@ -232,7 +232,12 @@ class ProductDetailsScreen
 
                                       Viewer3DScreen(
                                         modelUrl:
-                                            item.model3D!,
+                                            item.model3D,
+                                            width: item.width,
+
+                                            height: item.height,
+
+                                            depth: item.depth,
                                       ),
                                 ),
                               );

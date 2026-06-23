@@ -101,6 +101,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ),
     );
 
+  
+
   } else {
 
     ScaffoldMessenger.of(context).showSnackBar(

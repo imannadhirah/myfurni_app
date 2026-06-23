@@ -87,7 +87,62 @@ class _EditProductScreenState
 
   void updateProduct() async {
 
-    print("Updating product with ID: ${widget.item.id}");
+    if (
+
+        titleController.text.trim().isEmpty ||
+        descriptionController.text.trim().isEmpty ||
+        brandController.text.trim().isEmpty ||
+        materialController.text.trim().isEmpty ||
+        colorController.text.trim().isEmpty ||
+        priceController.text.trim().isEmpty ||
+        categoryController.text.trim().isEmpty ||
+        weightController.text.trim().isEmpty ||
+        maxWeightController.text.trim().isEmpty ||
+        heightController.text.trim().isEmpty ||
+        widthController.text.trim().isEmpty ||
+        depthController.text.trim().isEmpty
+
+    ) {
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(
+
+        const SnackBar(
+
+          content: Text(
+            "All fields are required",
+          ),
+        ),
+      );
+
+      return;
+    }
+
+    if (
+
+      double.tryParse(priceController.text) == null ||
+      double.tryParse(weightController.text) == null ||
+      double.tryParse(maxWeightController.text) == null ||
+      double.tryParse(heightController.text) == null ||
+      double.tryParse(widthController.text) == null ||
+      double.tryParse(depthController.text) == null
+
+    ) {
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(
+
+        const SnackBar(
+
+          content: Text(
+            "Please enter valid numeric values",
+          ),
+        ),
+      );
+
+      return;
+    }
+
 
     final response =
         await ApiService.updateProduct(
@@ -135,6 +190,115 @@ class _EditProductScreenState
       );
     }
   }
+
+//Delete Product function
+Future<void> deleteProduct() async {
+
+  final confirm = await showDialog<bool>(
+
+    context: context,
+
+    builder: (context) => AlertDialog(
+
+      title: const Text(
+        "Delete Product",
+      ),
+
+      content: const Text(
+        "Are you sure you want to delete this product?",
+      ),
+
+      actions: [
+
+        TextButton(
+
+          onPressed: () {
+
+            Navigator.pop(
+              context,
+              false,
+            );
+          },
+
+          child: const Text(
+            "Cancel",
+          ),
+        ),
+
+        ElevatedButton(
+
+          style:
+              ElevatedButton.styleFrom(
+
+            backgroundColor:
+                Colors.red,
+          ),
+
+          onPressed: () {
+
+            Navigator.pop(
+              context,
+              true,
+            );
+          },
+
+          child: const Text(
+            "Delete",
+            style: TextStyle(
+              color: Colors.white,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  if (confirm != true) {
+    return;
+  }
+
+  final response =
+      await ApiService.deleteProduct(
+    widget.item.id,
+  );
+
+  if (response["message"] ==
+      "Product deleted") {
+
+    ScaffoldMessenger.of(context)
+        .showSnackBar(
+
+      const SnackBar(
+
+        content: Text(
+          "Product deleted successfully",
+        ),
+      ),
+    );
+
+    Navigator.of(context).popUntil(
+      (route) => route.isFirst,
+    );
+    
+
+
+
+
+  } else {
+
+    ScaffoldMessenger.of(context)
+        .showSnackBar(
+
+      SnackBar(
+
+        content: Text(
+          response["message"] ??
+              "Delete failed",
+        ),
+      ),
+    );
+  }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -263,7 +427,36 @@ class _EditProductScreenState
                     ),
                   ),
                 ),
-              )
+              ),
+              const SizedBox(height: 12),
+
+              SizedBox(
+
+                width: double.infinity,
+
+                height: 55,
+
+                child: ElevatedButton(
+
+                  onPressed: deleteProduct,
+
+                  style:
+                      ElevatedButton.styleFrom(
+
+                    backgroundColor:
+                        Colors.red,
+                  ),
+
+                  child: const Text(
+
+                    "Delete Product",
+
+                    style: TextStyle(
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),

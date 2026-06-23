@@ -9,17 +9,55 @@ CORS(app)
 
 @app.route('/register', methods=['POST'])
 def register():
-    data = request.json
 
-    response = supabase.table("users").insert({
-        "name" : data["name"],   # or change to username
-        "email": data["email"],   # or change to email
-        "password": data["password"],
-        "userType": data["userType"]
-    }).execute()
+    try:
 
-    return jsonify({"message": "User registered"})
+        data = request.json
 
+        name = data["name"]
+        email = data["email"]
+        password = data["password"]
+        userType = data["userType"]
+
+        existing = supabase.table("users") \
+            .select("*") \
+            .eq("email", email) \
+            .execute()
+
+        if len(existing.data) > 0:
+
+            return jsonify({
+
+                "message":
+                "Email already registered"
+
+            }), 400
+
+        supabase.table("users").insert({
+
+            "name": name,
+            "email": email,
+            "password": password,
+            "userType": userType
+
+        }).execute()
+
+        return jsonify({
+
+            "message":
+            "User registered"
+
+        })
+
+    except Exception as e:
+
+        return jsonify({
+
+            "message":
+            str(e)
+
+        }), 500
+    
 @app.route('/login',
            methods=['POST'])
 def login():
@@ -138,6 +176,33 @@ def update_product(product_id):
             "Product updated"
     })
 
+@app.route('/deleteproducts/<product_id>',
+           methods=['DELETE'])
+def delete_product(product_id):
+
+    try:
+
+        supabase.table("Products") \
+            .delete() \
+            .eq("id", product_id) \
+            .execute()
+
+        return jsonify({
+
+            "message":
+            "Product deleted"
+
+        })
+
+    except Exception as e:
+
+        return jsonify({
+
+            "message":
+            str(e)
+
+        }), 500
+
 
 @app.route('/add_product',
            methods=['POST'])
@@ -172,6 +237,9 @@ def add_product():
 
             "weight":
                 data["weight"],
+
+            "maxWeight":
+                data["maxWeight"],
 
             "width":
                 data["width"],

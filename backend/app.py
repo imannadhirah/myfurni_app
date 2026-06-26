@@ -11,7 +11,6 @@ CORS(app)
 def register():
 
     try:
-
         data = request.json
 
         name = data["name"]
@@ -120,7 +119,7 @@ def get_products():
 
 
 @app.route('/seller-products/<seller_id>', methods=['GET'])
-def get_seler_products(seller_id):
+def get_seller_products(seller_id):
 
     response = supabase.table("Products") \
         .select("*") \
@@ -209,65 +208,73 @@ def delete_product(product_id):
 
 def add_product():
 
-    data = request.json
+    try:
 
-    supabase.table("Products") \
-        .insert({
+        data = request.json
 
-            "title":
-                data["title"],
+        supabase.table("Products") \
+            .insert({
 
-            "description":
-                data["description"],
+                "title":
+                    data["title"],
 
-            "price":
-                data["price"],
+                "description":
+                    data["description"],
 
-            "brand":
-                data["brand"],
+                "price":
+                    data["price"],
 
-            "material":
-                data["material"],
+                "brand":
+                    data["brand"],
 
-            "color":
-                data["color"],
+                "material":
+                    data["material"],
 
-            "category":
-                data["category"],
+                "color":
+                    data["color"],
 
-            "weight":
-                data["weight"],
+                "category":
+                    data["category"],
 
-            "maxWeight":
-                data["maxWeight"],
+                "weight":
+                    data["weight"],
 
-            "width":
-                data["width"],
+                "maxWeight":
+                    data["maxWeight"],
 
-            "height":
-                data["height"],
-            
-            "depth":
-                data["depth"],
+                "width":
+                    data["width"],
 
-            "image":
-                data["image"],
-
-            "model_3d":
-                data["model_3d"],
-
-            "seller_id":
-                data["seller_id"],
+                "height":
+                    data["height"],
                 
+                "depth":
+                    data["depth"],
+
+                "image":
+                    data["image"],
+
+                "model_3d":
+                    data["model_3d"],
+
+                "seller_id":
+                    data["seller_id"],
+                    
 
 
-        }) \
-        .execute()
+            }) \
+            .execute()
 
-    return jsonify({
-        "message":
-            "Product added"
-    })
+        return jsonify({
+            "message":
+                "Product added"
+        })
+
+    except Exception as e:
+
+        return jsonify({
+            "message": str(e)
+        }), 500
 
 @app.route('/add_to_cart', methods=['POST'])
 def add_to_cart():
@@ -376,7 +383,6 @@ def update_cart_quantity():
             return jsonify({
                 "message":"Item not found"
             }),404
-
 
         quantity=existing.data[0]["quantity"]
 
@@ -621,50 +627,65 @@ def wait3d(task_id):
 
         if data["status"] == "SUCCEEDED":
 
+            try:
 
-            glb_url = data["model_urls"]["glb"]
+                glb_url = data["model_urls"]["glb"]
 
-            # download GLB
-            glb_response = requests.get(
-                glb_url
-            )
-
-            filename = f"{task_id}.glb"
-            print("Status:", data["status"])
-            print("Downloading GLB...")
-            print(glb_url)
-            print("GLB size:", len(glb_response.content))
-
-            # upload to Supabase Storage
-            supabase.storage \
-                .from_("3d-models") \
-                .upload(
-                    path=filename,
-                    file=glb_response.content,
-                    file_options={
-                        "content-type":
-                        "model/gltf-binary"
-                    }
+                glb_response = requests.get(
+                    glb_url
                 )
-            print("Status:", data["status"])
-            print("Uploading to Supabase...")
-            # get public url
-            print("Status:", data["status"])
-            public_url = supabase.storage \
-                .from_("3d-models") \
-                .get_public_url(
-                    filename
+
+                filename = f"{task_id}.glb"
+
+                print("Downloading GLB...")
+                print(glb_url)
+
+                file_size_mb = len(
+                    glb_response.content
+                ) / 1024 / 1024
+
+                print(
+                    f"GLB Size: {file_size_mb:.2f} MB"
                 )
-            
-            print("Public URL:")
-            print(public_url)
 
-            return jsonify({
+                supabase.storage \
+                    .from_("3d-models") \
+                    .upload(
 
-                "model_url":
+                        path=filename,
+
+                        file=glb_response.content,
+
+                        file_options={
+                            "content-type":
+                            "model/gltf-binary"
+                        }
+                    )
+
+                public_url = supabase.storage \
+                    .from_("3d-models") \
+                    .get_public_url(
+                        filename
+                    )
+
+                return jsonify({
+
+                    "model_url":
                     public_url
 
-            })
+                })
+
+            except Exception as e:
+
+                print("Upload Error:")
+                print(str(e))
+
+                return jsonify({
+
+                    "message":
+                    f"Upload failed: {str(e)}"
+
+                }), 500
 
         elif data["status"] == "FAILED":
 

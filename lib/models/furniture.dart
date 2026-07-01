@@ -14,7 +14,6 @@ class Furniture {
   final double? width;
   final double? height;
   final double? depth;
-  final String? dimension;
 
    Furniture({
     required this.id,
@@ -32,7 +31,6 @@ class Furniture {
     this.depth,
     this.weight,
     this.maxWeight,
-    this.dimension,
   });
 
 
@@ -53,7 +51,6 @@ class Furniture {
       depth: json['depth']?.toDouble(),
       weight: json['weight']?.toDouble(),
       maxWeight: json['maxWeight']?.toDouble(),
-      dimension: json['dimension'],
     );
   }
 }

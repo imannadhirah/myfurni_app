@@ -30,7 +30,7 @@ class ProductDetailsScreen
       body: Stack(
         children: [
 
-          /// ✅ TOP IMAGE
+          /// TOP IMAGE
           Container(
             height: 420,
             alignment: Alignment.center,
@@ -42,7 +42,7 @@ class ProductDetailsScreen
             ),
           ),
 
-          /// ✅ BACK BUTTON
+          /// BACK BUTTON
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -58,7 +58,7 @@ class ProductDetailsScreen
             ),
           ),
 
-          /// ✅ SCROLLABLE INFO PANEL
+          /// SCROLLABLE INFO PANEL
           DraggableScrollableSheet(
             initialChildSize: 0.50,
             minChildSize: 0.50,

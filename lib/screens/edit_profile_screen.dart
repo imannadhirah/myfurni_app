@@ -78,13 +78,10 @@ Future<void> save() async {
   final response =
       await ApiService.updateProfile(
 
-    widget.userId,
-
-    nameController.text.trim(),
-
-    phoneController.text.trim(),
-
-    addressController.text.trim(),
+        widget.userId,
+        nameController.text.trim(),
+        phoneController.text.trim(),
+        addressController.text.trim(),
   );
 
   if (response["message"] ==

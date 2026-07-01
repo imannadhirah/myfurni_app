@@ -82,8 +82,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     userType,
   );
 
-  print(response);
-
   if (response["message"] == "User registered") {
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -101,10 +99,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ),
     );
 
-  
-
   } else {
-
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -321,7 +316,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 }
 
-/// 🔥 REUSABLE INPUT FIELD
+/// REUSABLE INPUT FIELD
 Widget _inputField(
   String hint, {
   bool obscure = false,

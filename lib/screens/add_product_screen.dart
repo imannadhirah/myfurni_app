@@ -224,8 +224,26 @@ class _AddProductScreenState
             Text("Failed to add product"),
       ),
     );
-  }
+    if (response.containsKey("message")) {
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(
+
+        SnackBar(
+          content: Text(
+            response["message"],
+          ),
+        ),
+      );
+
+  return;
 }
+  }
+  
+}
+
+
+
   @override
   Widget build(BuildContext context) {
 

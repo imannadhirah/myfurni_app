@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'register_screen.dart';
 import 'bottom_nav_screen.dart'; // buyer
-import 'seller_browse_screen.dart'; // seller
 import '../services/api_service.dart';
 import 'seller_bottom_nav_screen.dart'; // seller
 
@@ -25,7 +24,7 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Column(
           children: [
 
-            /// 🔥 TOP HERO IMAGE
+            /// TOP HERO IMAGE
             SizedBox(
               height: 260,
               width: double.infinity,
@@ -35,13 +34,12 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
 
-            /// 🔥 FLOATING CARD
+            /// FLOATING CARD
             Transform.translate(
               offset: const Offset(0, -40),
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(24),
-
                 decoration: const BoxDecoration(
                   color: Color(0xfff2f2f2),
                   borderRadius: BorderRadius.only(
@@ -235,22 +233,3 @@ Widget _inputField(String hint, {bool obscure = false, TextEditingController? co
   );
 }
 
-/// 🔥 SOCIAL BUTTON
-Widget _socialButton(IconData icon, String text) {
-  return Container(
-    width: double.infinity,
-    height: 52,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: Colors.grey.shade400),
-    ),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(icon),
-        const SizedBox(width: 10),
-        Text(text),
-      ],
-    ),
-  );
-}

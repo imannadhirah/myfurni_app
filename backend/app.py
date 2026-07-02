@@ -510,55 +510,38 @@ def update_profile(user_id):
         "message":"Profile updated"
     })
 
-@app.route('/generate3d',
-           methods=['POST'])
-
+@app.route('/generate3d', methods=['POST'])
 def generate3d():
 
     try:
+        data = request.json
+        image_url = data["image_url"]
 
-        data=request.json
-
-        image_url=data["image_url"]
-
-        API_KEY="msy_mJwqU6nl2UFnBP1urDsG8POzXEtY71xTFzq7"
-
-        headers={
-
-            "Authorization":
-            f"Bearer {API_KEY}",
-
-            "Content-Type":
-            "application/json"
+        API_KEY = "msy_mJwqU6nl2UFnBP1urDsG8POzXEtY71xTFzq7"
+        headers = {
+            "Authorization": f"Bearer {API_KEY}",
+            "Content-Type": "application/json"
         }
 
-        payload={
-
-            "image_url":
-            image_url
+        payload = {
+            "image_url": image_url,
+            "should_texture": True,
+            "enable_pbr": False,        # skip metallic/roughness/normal maps — big size saver
+            "target_polycount": 30000,  # cap mesh complexity
+            "should_remesh": True,
+            "target_formats": ["glb"],  # only generate the format you actually use
         }
 
-        response=requests.post(
-
+        response = requests.post(
             "https://api.meshy.ai/openapi/v1/image-to-3d",
-
             json=payload,
-
             headers=headers
         )
 
-        return jsonify(
-            response.json()
-        )
+        return jsonify(response.json())
 
     except Exception as e:
-
-        return jsonify({
-
-            "message":
-            str(e)
-
-        }),500
+        return jsonify({"message": str(e)}), 500
 
 
 
@@ -567,10 +550,7 @@ def model_status(task_id):
 
     try:
         API_KEY = "msy_mJwqU6nl2UFnBP1urDsG8POzXEtY71xTFzq7"
-
-        headers = {
-            "Authorization": f"Bearer {API_KEY}"
-        }
+        headers = {"Authorization": f"Bearer {API_KEY}"}
 
         response = requests.get(
             f"https://api.meshy.ai/openapi/v1/image-to-3d/{task_id}",
@@ -578,16 +558,27 @@ def model_status(task_id):
         )
 
         data = response.json()
-
         status = data.get("status")
-        progress = data.get("progress", 0)  # Meshy returns 0-100 while IN_PROGRESS
-
-        print(f"Task {task_id} - Status: {status}, Progress: {progress}")
+        progress = data.get("progress", 0)
 
         if status == "SUCCEEDED":
 
             glb_url = data["model_urls"]["glb"]
             glb_response = requests.get(glb_url)
+
+            file_size_mb = len(glb_response.content) / 1024 / 1024
+            print(f"Generated model size: {file_size_mb:.2f} MB")
+
+            MAX_SIZE_MB = 48  # small buffer under Supabase's 50MB cap
+
+            if file_size_mb > MAX_SIZE_MB:
+                return jsonify({
+                    "status": "FAILED",
+                    "progress": 100,
+                    "message": f"The generated 3D model is too large ({file_size_mb:.1f}MB, limit is {MAX_SIZE_MB}MB). "
+                                f"Try a simpler product image, or a product with less intricate detail."
+                }), 500
+
             filename = f"{task_id}.glb"
 
             supabase.storage \
@@ -616,7 +607,6 @@ def model_status(task_id):
             }), 500
 
         else:
-            # PENDING or IN_PROGRESS
             return jsonify({
                 "status": status,
                 "progress": progress,
@@ -624,11 +614,7 @@ def model_status(task_id):
             })
 
     except Exception as e:
-        return jsonify({
-            "status": "ERROR",
-            "message": str(e)
-        }), 500
-
+        return jsonify({"status": "ERROR", "message": str(e)}), 500
 
 
 

@@ -520,7 +520,7 @@ def generate3d():
         data = request.json
         image_url = data["image_url"]
 
-        API_KEY = os.environ.get("msy_mJwqU6nl2UFnBP1urDsG8POzXEtY71xTFzq7")
+        API_KEY = os.environ.get("MESHY_API_KEY")
 
         headers = {
             "Authorization": f"Bearer {API_KEY}",
@@ -553,7 +553,7 @@ def generate3d():
 def model_status(task_id):
 
     try:
-        API_KEY = os.environ.get("msy_mJwqU6nl2UFnBP1urDsG8POzXEtY71xTFzq7")
+        API_KEY = os.environ.get("MESHY_API_KEY")
         headers = {"Authorization": f"Bearer {API_KEY}"}
 
         response = requests.get(

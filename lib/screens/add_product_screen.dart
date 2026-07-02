@@ -302,7 +302,8 @@ Future<String?> _pollForModel(String taskId) async {
         }
 
       } catch (e) {
-        // transient network hiccup, just try again next tick
+          print(e);
+          rethrow;
       }
 
       attempts++;

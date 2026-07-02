@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import '../models/furniture.dart';
 
 class ApiService {
-  static const String baseUrl = "http://192.168.4.124:5000";
+  static const String baseUrl = "https://furniture-app-backend-jdns.onrender.com";
 
   // REGISTER
   static Future<Map<String, dynamic>> register(

@@ -1,8 +1,11 @@
+from dotenv import load_dotenv
+load_dotenv()
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from supabase_client import supabase
 import requests
 import time
+import os
 
 app = Flask(__name__)
 CORS(app)
@@ -517,7 +520,8 @@ def generate3d():
         data = request.json
         image_url = data["image_url"]
 
-        API_KEY = "msy_mJwqU6nl2UFnBP1urDsG8POzXEtY71xTFzq7"
+        API_KEY = os.environ.get("msy_mJwqU6nl2UFnBP1urDsG8POzXEtY71xTFzq7")
+
         headers = {
             "Authorization": f"Bearer {API_KEY}",
             "Content-Type": "application/json"
@@ -549,7 +553,7 @@ def generate3d():
 def model_status(task_id):
 
     try:
-        API_KEY = "msy_mJwqU6nl2UFnBP1urDsG8POzXEtY71xTFzq7"
+        API_KEY = os.environ.get("msy_mJwqU6nl2UFnBP1urDsG8POzXEtY71xTFzq7")
         headers = {"Authorization": f"Bearer {API_KEY}"}
 
         response = requests.get(
@@ -671,4 +675,5 @@ def recommend(product_id):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)

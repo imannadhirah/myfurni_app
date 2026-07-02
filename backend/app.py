@@ -561,142 +561,77 @@ def generate3d():
         }),500
 
 
-@app.route('/check3d/<task_id>',
-           methods=['GET'])
 
-def check3d(task_id):
+@app.route('/model_status/<task_id>', methods=['GET'])
+def model_status(task_id):
 
     try:
-
         API_KEY = "msy_mJwqU6nl2UFnBP1urDsG8POzXEtY71xTFzq7"
 
         headers = {
-
-            "Authorization":
-            f"Bearer {API_KEY}"
-
+            "Authorization": f"Bearer {API_KEY}"
         }
 
         response = requests.get(
-
             f"https://api.meshy.ai/openapi/v1/image-to-3d/{task_id}",
-
-            headers=headers
-        )
-
-        return jsonify(
-            response.json()
-        )
-
-    except Exception as e:
-
-        return jsonify({
-
-            "message":
-            str(e)
-
-        }), 500
-
-
-@app.route('/wait3d/<task_id>',
-           methods=['GET'])
-
-def wait3d(task_id):
-
-
-    API_KEY = "msy_mJwqU6nl2UFnBP1urDsG8POzXEtY71xTFzq7"
-
-    headers = {
-
-        "Authorization":
-        f"Bearer {API_KEY}"
-    }
-
-    while True:
-
-        response = requests.get(
-
-            f"https://api.meshy.ai/openapi/v1/image-to-3d/{task_id}",
-
             headers=headers
         )
 
         data = response.json()
 
-        print("Status:", data["status"])
+        status = data.get("status")
+        progress = data.get("progress", 0)  # Meshy returns 0-100 while IN_PROGRESS
 
-        if data["status"] == "SUCCEEDED":
+        print(f"Task {task_id} - Status: {status}, Progress: {progress}")
 
-            try:
+        if status == "SUCCEEDED":
 
-                glb_url = data["model_urls"]["glb"]
+            glb_url = data["model_urls"]["glb"]
+            glb_response = requests.get(glb_url)
+            filename = f"{task_id}.glb"
 
-                glb_response = requests.get(
-                    glb_url
+            supabase.storage \
+                .from_("3d-models") \
+                .upload(
+                    path=filename,
+                    file=glb_response.content,
+                    file_options={"content-type": "model/gltf-binary"}
                 )
 
-                filename = f"{task_id}.glb"
-
-                print("Downloading GLB...")
-                print(glb_url)
-
-                file_size_mb = len(
-                    glb_response.content
-                ) / 1024 / 1024
-
-                print(
-                    f"GLB Size: {file_size_mb:.2f} MB"
-                )
-
-                supabase.storage \
-                    .from_("3d-models") \
-                    .upload(
-
-                        path=filename,
-
-                        file=glb_response.content,
-
-                        file_options={
-                            "content-type":
-                            "model/gltf-binary"
-                        }
-                    )
-
-                public_url = supabase.storage \
-                    .from_("3d-models") \
-                    .get_public_url(
-                        filename
-                    )
-
-                return jsonify({
-
-                    "model_url":
-                    public_url
-
-                })
-
-            except Exception as e:
-
-                print("Upload Error:")
-                print(str(e))
-
-                return jsonify({
-
-                    "message":
-                    f"Upload failed: {str(e)}"
-
-                }), 500
-
-        elif data["status"] == "FAILED":
+            public_url = supabase.storage \
+                .from_("3d-models") \
+                .get_public_url(filename)
 
             return jsonify({
+                "status": "SUCCEEDED",
+                "progress": 100,
+                "model_url": public_url
+            })
 
-                "message":
-                "Generation failed"
+        elif status == "FAILED":
+            return jsonify({
+                "status": "FAILED",
+                "progress": progress,
+                "message": "Generation failed"
+            }), 500
 
-            }),500
+        else:
+            # PENDING or IN_PROGRESS
+            return jsonify({
+                "status": status,
+                "progress": progress,
+                "model_url": None
+            })
 
-        time.sleep(5)
+    except Exception as e:
+        return jsonify({
+            "status": "ERROR",
+            "message": str(e)
+        }), 500
+
+
+
+
 
 @app.route('/recommend/<product_id>')
 def recommend(product_id):

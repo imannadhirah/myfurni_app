@@ -432,25 +432,12 @@ generate3D(String imageUrl) async {
       response.body);
 }
 
-static Future<String>
-waitForModel(
-
-  String taskId,
-
-) async {
-
-  final response =
-      await http.get(
-
-    Uri.parse(
-      "$baseUrl/wait3d/$taskId",
-    ),
+static Future<Map<String, dynamic>> checkModelStatus(String taskId) async {
+  final response = await http.get(
+    Uri.parse("$baseUrl/model_status/$taskId"),
   );
 
-  final data =
-      jsonDecode(response.body);
-
-  return data["model_url"];
+  return jsonDecode(response.body);
 }
 
 static Future<List<dynamic>>
